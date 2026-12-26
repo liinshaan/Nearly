@@ -15,7 +15,7 @@ Un planificador anual que convierte tu progreso real en una escena viva. Te pone
 - **Tablero**: notas e imágenes que puedes mover.
 - **Amigos**: mira cómo van tus amigos, anímales y comparte fotos. Solo os veis después de aceptar una solicitud.
 - **Sincronización**: el mismo planificador en el móvil y en el ordenador al entrar en tu cuenta. También funciona sin conexión.
-- **Widget**: una ventana flotante para el ordenador. En Chrome y Edge se queda encima de las demás.
+- **Widget**: una ventana flotante para el ordenador, con tu escena y un cuadrado por hábito. En Chrome y Edge se queda encima de las demás.
 - Español e inglés, modo claro y oscuro, y cinco colores.
 
 La escena solo avanza con resultados: los que registras y los que suman tus hábitos conectados. Los planes y los hábitos sin conectar no la mueven.

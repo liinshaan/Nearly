@@ -15,12 +15,14 @@ A yearly planner that turns real progress into a living scene. You set a goal wi
 - **Board**: notes and images you can move around.
 - **Friends**: see how your friends are doing, cheer them on and share photos. People only see each other after accepting a request.
 - **Sync**: the same planner on your phone and computer when you log in. It also works offline.
-- **Widget**: a small floating window for computers. It stays on top in Chrome and Edge.
+- **Widget**: a small floating window for computers, with your scene and one square per habit. It stays on top in Chrome and Edge.
 - English and Spanish, light and dark, five accent colours.
 
 Only results move the scene: the ones you log and the ones your connected habits add. Plans and unconnected habits do not.
 
 ![Goal view: a bonsai scene, the numbers and a chart of plan against results](docs/goal.png)
+
+<img src="docs/widget.png" width="340" alt="Desktop widget: a lighthouse scene above one square per habit">
 
 ## Install it on your phone
 
