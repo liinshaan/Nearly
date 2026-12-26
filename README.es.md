@@ -20,6 +20,24 @@ Un planificador anual que convierte tu progreso real en una escena viva. Te pone
 
 La escena solo avanza con resultados registrados. Añadir planes o marcar hábitos no la mueve.
 
+## Instálala en el móvil
+
+Nearly es una app web, así que no está en la App Store ni en Google Play. Abre **https://liinshaan.github.io/Nearly/** en el móvil y añádela a la pantalla de inicio.
+
+**iPhone o iPad**
+
+1. Abre la dirección en Safari.
+2. Pulsa **Compartir** y luego **Añadir a pantalla de inicio**.
+3. Abre Nearly desde el icono nuevo.
+
+**Android**
+
+1. Abre la dirección en Chrome.
+2. Abre el menú **⋮** y pulsa **Añadir a pantalla de inicio** o **Instalar aplicación**.
+3. Abre Nearly desde el icono nuevo.
+
+Para tener el mismo planificador en el móvil y en el ordenador, crea una cuenta en **Amigos** y entra con ella en los dos. En el iPhone, entra desde el icono, porque la app instalada puede no compartir los datos con Safari.
+
 ## Cómo abrirlo
 
 No hay que compilar nada. Abre `index.html` en el navegador o sirve la carpeta con `npm start`. Para instalarlo como app hace falta HTTPS.

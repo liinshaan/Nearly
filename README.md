@@ -22,6 +22,24 @@ Only logged results move the scene. Adding plans or ticking habits does not.
 
 ![Goal view: a bonsai scene, the numbers and a chart of plan against results](docs/goal.png)
 
+## Install it on your phone
+
+Nearly is a web app, so it is not in the App Store or Google Play. Open **https://liinshaan.github.io/Nearly/** on your phone and add it to your home screen.
+
+**iPhone or iPad**
+
+1. Open the address in Safari.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Open Nearly from its new icon.
+
+**Android**
+
+1. Open the address in Chrome.
+2. Open the **⋮** menu and tap **Add to Home screen** or **Install app**.
+3. Open Nearly from its new icon.
+
+To see the same planner on your phone and computer, create an account in **Friends** and log in on both. On iPhone, log in from the icon, because the installed app may not share data with Safari.
+
 ## Run it
 
 There is no build step. Open `index.html` in a browser, or serve the folder:
