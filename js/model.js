@@ -131,12 +131,13 @@ function setHabitDone(habitId, day, done) {
     writeRecord(path, null);
     message = translate('Desmarcado. Ya no suma.');
   }
-  if (!message) return;
+  if (!message) return '';
   undoStack.push(() => {
     tickHabit(habitId, day, !done);
     writeRecord(path, previous ?? null);
   });
   showToast(message, true);
+  return message;
 }
 
 // A result typed by hand also ticks the habit, when the goal has exactly one and that day was empty

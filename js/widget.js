@@ -2,7 +2,8 @@
  * Floating window for computers. It uses the page's own data, so both always match.
  */
 let widget = null,
-  widgetTimer = 0;
+  widgetTimer = 0,
+  widgetMessageTimer = 0;
 
 const HAS_PIP = 'documentPictureInPicture' in window,
   IS_PHONE =
@@ -18,19 +19,31 @@ function refreshWidgetSoon() {
   }, 30);
 }
 
+// Two squares per row, or three when there are more habits
+const widgetColumns = (count) => (count < 3 || count == 4 ? 2 : 3);
+
+function widgetSize() {
+  const count = listHabits().length || 1,
+    columns = widgetColumns(count),
+    square = (340 - 32 - (columns - 1) * 10) / columns,
+    rows = Math.ceil(count / columns);
+  return { width: 340, height: Math.min(680, Math.round(236 + rows * (square + 10))) };
+}
+
 async function openWidget() {
   if (widget && !widget.closed) {
     widget.focus();
     return;
   }
-  try {
-    widget = HAS_PIP
-      ? await documentPictureInPicture.requestWindow({ width: 350, height: 560 })
-      : open('', 'nearly-widget', 'popup,width=350,height=560');
-  } catch (error) {
-    console.error(error);
-    widget = null;
-  }
+  const size = widgetSize();
+  widget = null;
+  if (HAS_PIP)
+    try {
+      widget = await documentPictureInPicture.requestWindow(size);
+    } catch (error) {
+      console.error(error);
+    }
+  widget ??= open('', 'nearly-widget', `popup,width=${size.width},height=${size.height}`);
   if (!widget)
     return showToast(
       translate(
@@ -41,38 +54,20 @@ async function openWidget() {
   doc.title = 'Nearly';
   doc.documentElement.lang = language;
   doc.head.innerHTML = '<meta name="viewport" content="width=device-width">';
-  document.querySelectorAll('link[rel=stylesheet]').forEach((l) => {
-    const c = doc.createElement('link');
-    c.rel = 'stylesheet';
-    c.href = l.href;
-    c.onload = refreshWidgetSoon;
-    doc.head.append(c);
+  document.querySelectorAll('link[rel=stylesheet],style').forEach((sheet) => {
+    const copy = doc.importNode(sheet, true);
+    if (sheet.href) copy.href = sheet.href;
+    copy.onload = refreshWidgetSoon;
+    doc.head.append(copy);
   });
   doc.body.className = 'widget';
-  doc.body.innerHTML = `<svg id="widgetScene" class="scene" role="img"></svg><div class="wb"><h2>${translate('Hábitos de hoy')}</h2><div class="wh" id="widgetHabits"></div><h2>${translate('Registrar avance')}</h2><form id="widgetForm"><select id="widgetGoal" aria-label="${translate('Propósito')}"></select><input id="widgetValue" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${translate('Cantidad')}"><button class="go">+</button></form><p class="soft" id="widgetMessage" role="status" hidden></p><h2>${translate('Planes de hoy')}</h2><div id="widgetPlans"></div></div>`;
-  const inWidget = (i) => doc.getElementById(i);
-  inWidget('widgetHabits').onclick = (event) => {
+  doc.body.innerHTML = `<div class="widget-scene"><svg id="widgetScene" class="scene" role="img"></svg><p id="widgetMessage" role="status"></p></div><div id="widgetHabits" aria-label="${translate('Hábitos de hoy')}"></div><div id="widgetPlans"></div>`;
+  doc.getElementById('widgetHabits').onclick = (event) => {
     const b = event.target.closest('button');
     if (!b) return;
-    setHabitDone(b.dataset.h, today(), !isHabitDone(b.dataset.h, today()));
-  };
-  inWidget('widgetGoal').onchange = () => drawWidget();
-  inWidget('widgetForm').onsubmit = (event) => {
-    event.preventDefault();
-    const goal = listGoals().find((goal) => goal.id == inWidget('widgetGoal').value),
-      v = parseNumber(inWidget('widgetValue').value),
-      m = (t) => {
-        inWidget('widgetMessage').textContent = t;
-        inWidget('widgetMessage').hidden = false;
-        setTimeout(() => {
-          if (widget) inWidget('widgetMessage').hidden = true;
-        }, 3000);
-      };
-    if (!goal) return;
-    if (isNaN(v) || (!v && !goal.total)) return m(translate('Escribe un número.'));
-    logResult(goal, v, today());
-    inWidget('widgetValue').value = '';
-    m(translate('Guardado.'));
+    const message = setHabitDone(b.dataset.h, today(), !isHabitDone(b.dataset.h, today()));
+    if (message) showWidgetMessage(message);
+    drawWidget();
   };
   widget.addEventListener('pagehide', () => {
     widget = null;
@@ -81,59 +76,70 @@ async function openWidget() {
   drawWidget();
 }
 
+function showWidgetMessage(text) {
+  const message = widget?.document.getElementById('widgetMessage');
+  if (!message) return;
+  message.textContent = text;
+  message.classList.add('on');
+  clearTimeout(widgetMessageTimer);
+  widgetMessageTimer = setTimeout(() => message.classList.remove('on'), 2600);
+}
+
 function drawWidget() {
   if (!widget || widget.closed) {
     widget = null;
     return;
   }
-  const doc = widget.document,
-    inWidget = (i) => doc.getElementById(i);
-  if (!inWidget('widgetScene')) return;
+  const doc = widget.document;
+  if (!doc.getElementById('widgetScene')) return;
   doc.documentElement.style.cssText = document.documentElement.style.cssText;
-  const goalList = listGoals(),
-    progress = overallProgress(goalList),
-    todayDate = today(),
-    todayIndex = dayIndex(todayDate);
-  drawScene(
-    inWidget('widgetScene'),
-    {
-      ...sceneInfo(
-        goalList,
-        goalList.length == 1 ? sceneOf(goalList[0]) : appearance().scene,
-        progress,
-      ),
-      marks: [],
-    },
-    progress,
-  );
-  inWidget('widgetScene').setAttribute('aria-label', Math.round(progress * 100) + ' %');
-  const focusedHabit = doc.activeElement?.dataset?.h;
-  inWidget('widgetHabits').innerHTML =
-    listHabits()
-      .map(
-        (habit) =>
-          `<button data-h="${escapeHtml(habit.id)}" aria-pressed="${isHabitDone(habit.id, todayDate)}">${isHabitDone(habit.id, todayDate) ? '✓ ' : ''}${escapeHtml(habit.name)}</button>`,
-      )
-      .join('') || `<p class="soft">${translate('Añade tus hábitos en Ajustes.')}</p>`;
-  if (focusedHabit)
-    inWidget('widgetHabits')
-      .querySelector(`[data-h="${CSS.escape(focusedHabit)}"]`)
-      ?.focus();
-  const chosenGoal = inWidget('widgetGoal').value;
-  inWidget('widgetGoal').innerHTML = goalList
-    .map(
-      (goal) =>
-        `<option value="${escapeHtml(goal.id)}">${escapeHtml(goal.title)} (${escapeHtml(goal.unit)})</option>`,
-    )
+  doc.documentElement.style.colorScheme = 'dark';
+  drawWidgetScene(doc.getElementById('widgetScene'));
+  drawWidgetHabits(doc.getElementById('widgetHabits'));
+  const todayIndex = dayIndex(today());
+  doc.getElementById('widgetPlans').innerHTML = listPlans()
+    .filter((plan) => plan.a <= todayIndex && plan.z >= todayIndex)
+    .map((plan) => `<p><i class="dot${plan.goal ? ' k' : ''}"></i>${escapeHtml(plan.title)}</p>`)
     .join('');
-  if (goalList.some((g) => g.id == chosenGoal)) inWidget('widgetGoal').value = chosenGoal;
-  inWidget('widgetForm').hidden = !goalList.length;
-  inWidget('widgetForm').previousElementSibling.hidden = !goalList.length;
-  inWidget('widgetPlans').innerHTML =
-    listPlans()
-      .filter((plan) => plan.a <= todayIndex && plan.z >= todayIndex)
-      .map((plan) => `<p><i class="dot${plan.goal ? ' k' : ''}"></i>${escapeHtml(plan.title)}</p>`)
-      .join('') || `<p class="soft">${translate('Nada previsto para hoy.')}</p>`;
+}
+
+// The scene chosen in Settings, or the one of the goal when there is only one
+function drawWidgetScene(svg) {
+  const goals = listGoals(),
+    progress = overallProgress(goals),
+    kind = goals.length == 1 ? sceneOf(goals[0]) : appearance().scene,
+    options = { ...sceneInfo(goals, kind, progress), marks: [] },
+    key = JSON.stringify(options) + svg.clientWidth + '|' + svg.clientHeight;
+  if (!svg.clientWidth || svg._key == key) return;
+  svg._key = key;
+  const spot = drawScene(svg, options, progress);
+  if (progress > svg._p)
+    svg.insertAdjacentHTML(
+      'beforeend',
+      `<circle class="pu" cx="${spot.x}" cy="${spot.y}" r="26" fill="none" stroke="#ffe2ae" stroke-width="4"/>`,
+    );
+  svg._p = progress;
+  svg.setAttribute('aria-label', SCENE_NAMES[kind] + ': ' + Math.round(progress * 100) + ' %');
+}
+
+// The squares are only rebuilt when the habits change, so that ticking one can be animated
+function drawWidgetHabits(box) {
+  const habits = listHabits(),
+    html =
+      habits
+        .map((habit) => {
+          const goal = goalOfHabit(habit);
+          return `<button data-h="${escapeHtml(habit.id)}">${TICK_ICON}<strong>${escapeHtml(habit.name)}</strong>${goal ? `<span>${escapeHtml(signedAmount(amountPerTick(habit, goal), goal))}</span>` : ''}</button>`;
+        })
+        .join('') || `<p>${translate('Añade tus hábitos en Ajustes.')}</p>`;
+  if (box._html != html) {
+    box._html = html;
+    box.innerHTML = html;
+    box.style.setProperty('--columns', habits.length ? widgetColumns(habits.length) : 1);
+  }
+  box
+    .querySelectorAll('button')
+    .forEach((b) => b.setAttribute('aria-pressed', isHabitDone(b.dataset.h, today())));
 }
 
 if (IS_PHONE) byId('widgetSectionTitle').textContent = translate('En este móvil');

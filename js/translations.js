@@ -351,11 +351,6 @@ const TRANSLATIONS = {
     'On Android: open the Chrome menu and choose “Add to Home screen” or “Install app”. Press and hold the icon to go straight to Habits or Goal.',
   'Hábitos de hoy': "Today's habits",
   'Planes de hoy': "Today's plans",
-  'Nada previsto para hoy.': 'Nothing planned for today.',
-  'Registrar avance': 'Log progress',
-  Cantidad: 'Amount',
-  'Guardado.': 'Saved.',
-  'Escribe un número.': 'Type a number.',
   'El navegador ha bloqueado la ventana. Permite las ventanas emergentes para Nearly.':
     'The browser blocked the window. Allow pop-ups for Nearly.',
   'Añade un propósito en Nearly para ver tu escena.': 'Add a goal in Nearly to see your scene.',

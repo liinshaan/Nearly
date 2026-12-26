@@ -1142,58 +1142,150 @@ html[lang="es"] .en {
   color: var(--bg);
 }
 
-/* Floating widget */
+/* Floating widget: the scene on top and one square per habit */
 body.widget {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(214px, 1fr) auto auto;
+  background: #1a171e;
+  color: #fff;
   overflow: auto;
 }
-.widget #widgetScene {
+.widget-scene {
+  position: relative;
+  min-height: 214px;
+}
+#widgetScene {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 150px;
-  background: #1a171e;
+  height: 100%;
 }
-.widget .wb {
-  padding: 12px 14px 16px;
+#widgetMessage {
+  position: absolute;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: #18171b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+#widgetMessage.on {
+  opacity: 1;
+  transform: none;
+}
+#widgetHabits {
   display: grid;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 170px));
+  justify-content: center;
   gap: 10px;
+  padding: 16px;
 }
-.widget .wb h2 {
-  font-size: 15px;
-}
-.widget .wh {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.widget .wh button {
-  min-height: 46px;
-  padding: 6px 10px;
+#widgetHabits button {
+  aspect-ratio: 1;
+  height: auto;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   text-align: left;
-  line-height: 1.2;
-  border-width: 2px;
-  overflow-wrap: anywhere;
-}
-.widget .wh button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-.widget #widgetForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 74px auto;
-  gap: 6px;
-}
-.widget #widgetForm.un {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-.widget #widgetForm .go {
-  background: var(--acc);
-  border-color: var(--acc);
+  border: 0;
+  border-radius: 16px;
+  background: #322d38;
   color: #fff;
-  padding: 0 12px;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.15s;
 }
-.widget #widgetPlans p {
+#widgetHabits button:hover {
+  background: #403a48;
+}
+#widgetHabits button:active {
+  transform: scale(0.93);
+}
+#widgetHabits button[aria-pressed="true"] {
+  background: #fff;
+  color: #18171b;
+  animation: tick-square 0.35s ease-out;
+}
+#widgetHabits svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#widgetHabits circle {
+  opacity: 0.45;
+  transition: fill 0.25s;
+}
+#widgetHabits path {
+  stroke: #fff;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  opacity: 0;
+}
+#widgetHabits [aria-pressed="true"] circle {
+  fill: var(--acc);
+  stroke: var(--acc);
+  opacity: 1;
+}
+#widgetHabits [aria-pressed="true"] path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s 0.08s;
+}
+#widgetHabits strong {
+  flex: none;
+  margin-top: auto;
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#widgetHabits span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+#widgetPlans {
+  display: grid;
+  gap: 6px;
+  padding: 0 16px 16px;
+  font-size: 14px;
+}
+#widgetPlans:empty {
+  display: none;
+}
+#widgetPlans p {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 15px;
+}
+@keyframes tick-square {
+  40% {
+    transform: scale(1.06);
+  }
 }
