@@ -1,0 +1,66 @@
+/* Guide and privacy pages */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #141317);
+  --ink: light-dark(#18171b, #f0eff2);
+  --soft: light-dark(#62606a, #a9a7b1);
+  --line: light-dark(#d2d1d6, #3b3942);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.6 system-ui,
+    sans-serif;
+}
+header {
+  background: #1a171e;
+  padding: 14px max(16px, 2.6vw);
+}
+header a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+h1 {
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.1;
+}
+h2 {
+  font-size: 22px;
+  margin: 36px 0 8px;
+}
+p {
+  margin: 0 0 14px;
+}
+a {
+  color: inherit;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 18px;
+  font-size: 16px;
+}
+td,
+th {
+  text-align: left;
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+mark {
+  background: #ffd9d2;
+  color: #18171b;
+  padding: 0 4px;
+}
