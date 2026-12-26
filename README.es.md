@@ -11,14 +11,14 @@ Un planificador anual que convierte tu progreso real en una escena viva. Te pone
 - **Año**: todos los días en una pantalla. Arrastra para crear un plan, moverlo o alargarlo. Los planes se pueden repetir los días de la semana que elijas.
 - **Mes**: un calendario con el objetivo de ese mes.
 - **Objetivo**: todos los propósitos que quieras, cada uno con su número, su gráfica y su escena. La diferencia se reparte a partes iguales entre los meses.
-- **Hábitos**: toca un cuadro cuando lo hayas hecho y mira el mes de un vistazo.
+- **Hábitos**: toca un cuadro cuando lo hayas hecho y mira el mes de un vistazo. Conecta un hábito con un propósito y cada vez que lo marques sumará: una hora de estudio, o un libro cada 20 veces.
 - **Tablero**: notas e imágenes que puedes mover.
 - **Amigos**: mira cómo van tus amigos, anímales y comparte fotos. Solo os veis después de aceptar una solicitud.
 - **Sincronización**: el mismo planificador en el móvil y en el ordenador al entrar en tu cuenta. También funciona sin conexión.
 - **Widget**: una ventana flotante para el ordenador. En Chrome y Edge se queda encima de las demás.
 - Español e inglés, modo claro y oscuro, y cinco colores.
 
-La escena solo avanza con resultados registrados. Añadir planes o marcar hábitos no la mueve.
+La escena solo avanza con resultados: los que registras y los que suman tus hábitos conectados. Los planes y los hábitos sin conectar no la mueven.
 
 ## Instálala en el móvil
 

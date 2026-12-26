@@ -59,11 +59,19 @@ const resultsOf = (g) =>
     .filter((r) => r.goal == g.id)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.ts || 0) - (b.ts || 0)));
 
+// So that 30 times a third is exactly 10
+const withoutFloatNoise = (n) => Math.round(n * 1e6) / 1e6;
+
+const addResult = (goal, sum, result) =>
+  goal.total && !result.habit ? result.value : sum + result.value;
+
 // With goal.total each result is the total so far (a balance, for example); otherwise results add up
 const valueOn = (goal, d) =>
-    resultsOf(goal)
-      .filter((result) => result.date <= d)
-      .reduce((s, result) => (goal.total ? result.value : s + result.value), goal.start),
+    withoutFloatNoise(
+      resultsOf(goal)
+        .filter((result) => result.date <= d)
+        .reduce((sum, result) => addResult(goal, sum, result), goal.start),
+    ),
   currentValue = (g) => valueOn(g, '9999');
 
 // the plan is split equally between the months left
@@ -81,6 +89,94 @@ const listHabits = () =>
   [...records.habits].map(([id, h]) => ({ id, ...h })).sort((a, b) => a.order - b.order);
 
 const isHabitDone = (h, d) => !!records.log.get(d.slice(0, 7) + '_' + h)?.[d.slice(8)];
+
+// A habit can move a goal: it adds habit.add every habit.every times it is ticked
+const goalOfHabit = (habit) => {
+    const goal = habit?.goal && records.goals.get(habit.goal);
+    return goal && habit.add > 0 && habit.every > 0 ? { id: habit.goal, ...goal } : null;
+  },
+  habitsOfGoal = (goalId) => listHabits().filter((habit) => goalOfHabit(habit)?.id == goalId),
+  amountPerTick = (habit, goal) =>
+    (habit.add / habit.every) * Math.sign(goal.target - goal.start || 1);
+
+// Each ticked day is one result with a fixed id, so two devices never count it twice
+const habitResultPath = (habitId, day) => 'results/h-' + habitId + '-' + day,
+  isDayOfYear = (day) => day >= PREVIOUS_DECEMBER + '-01' && day <= YEAR + '-12-31';
+
+const tickHabit = (habitId, day, done) =>
+  writeRecord('log/' + day.slice(0, 7) + '_' + habitId, { [day.slice(8)]: done }, { patch: true });
+
+const habitResult = (habitId, goal, value, day, note = '') => ({
+  goal: goal.id,
+  value,
+  date: day,
+  note,
+  habit: habitId,
+  ts: Date.now(),
+});
+
+function setHabitDone(habitId, day, done) {
+  if (!isReady) return showToast(translate('Tus datos todavía se están abriendo.'));
+  const path = habitResultPath(habitId, day),
+    previous = getRecord(path),
+    habit = getRecord('habits/' + habitId),
+    goal = goalOfHabit(habit);
+  tickHabit(habitId, day, done);
+  let message = '';
+  if (done && goal && !previous && isDayOfYear(day)) {
+    const value = amountPerTick(habit, goal);
+    writeRecord(path, habitResult(habitId, goal, value, day));
+    message = translate('{0} en «{1}»', signedAmount(value, goal), goal.title);
+  } else if (!done && previous) {
+    writeRecord(path, null);
+    message = translate('Desmarcado. Ya no suma.');
+  }
+  if (!message) return;
+  undoStack.push(() => {
+    tickHabit(habitId, day, !done);
+    writeRecord(path, previous ?? null);
+  });
+  showToast(message, true);
+}
+
+// A result typed by hand also ticks the habit, when the goal has exactly one and that day was empty
+function logResult(goal, value, day, note = '') {
+  const linked = habitsOfGoal(goal.id),
+    habit = linked.length == 1 && !goal.total ? linked[0] : null,
+    path = habit && habitResultPath(habit.id, day);
+  if (!habit || isHabitDone(habit.id, day) || getRecord(path))
+    return writeRecord(
+      'results/' + newId(),
+      { goal: goal.id, value, date: day, note, ts: Date.now() },
+      { undo: translate('Registrado. Ya estás más cerca.') },
+    );
+  tickHabit(habit.id, day, true);
+  writeRecord(path, habitResult(habit.id, goal, value, day, note));
+  undoStack.push(() => {
+    tickHabit(habit.id, day, false);
+    writeRecord(path, null);
+  });
+  showToast(translate('Registrado, y «{0}» marcado.', habit.name), true);
+}
+
+const SINGULAR = {
+  [translate('horas')]: translate('hora'),
+  [translate('libros')]: translate('libro'),
+  [translate('páginas')]: translate('página'),
+  [translate('kilómetros')]: translate('kilómetro'),
+  [translate('euros')]: translate('euro'),
+  [translate('días')]: translate('día'),
+};
+
+const withUnit = (n, goal) =>
+    formatNumber(n) + ' ' + (Math.abs(n) == 1 ? SINGULAR[goal.unit] || goal.unit : goal.unit),
+  signedAmount = (n, goal) => (n > 0 ? '+' : '') + withUnit(n, goal),
+  habitRate = (habit, goal) => {
+    const amount = signedAmount(habit.add * Math.sign(goal.target - goal.start || 1), goal);
+    return habit.every == 1
+      ? translate('{0} cada vez', amount)
+      : translate('{0} cada {1} veces', amount, formatNumber(habit.every));
+  };
 
 let currentTab = 'ano',
   shownMonth = monthOf(clamp(dayIndex(today()), 0, DAYS_IN_YEAR - 1)),

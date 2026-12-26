@@ -11,14 +11,14 @@ A yearly planner that turns real progress into a living scene. You set a goal wi
 - **Year**: every day of the year on one screen. Drag to create a plan, move it or stretch it. Plans can repeat on chosen weekdays.
 - **Month**: a calendar with the target for that month.
 - **Goal**: as many goals as you want, each with its own number, chart and scene. The gap is split equally between the months.
-- **Habits**: tap a tile when it is done and see the month at a glance.
+- **Habits**: tap a tile when it is done and see the month at a glance. Connect a habit to a goal and each tick adds to it: one hour studied, or one book every 20 times.
 - **Board**: notes and images you can move around.
 - **Friends**: see how your friends are doing, cheer them on and share photos. People only see each other after accepting a request.
 - **Sync**: the same planner on your phone and computer when you log in. It also works offline.
 - **Widget**: a small floating window for computers. It stays on top in Chrome and Edge.
 - English and Spanish, light and dark, five accent colours.
 
-Only logged results move the scene. Adding plans or ticking habits does not.
+Only results move the scene: the ones you log and the ones your connected habits add. Plans and unconnected habits do not.
 
 ![Goal view: a bonsai scene, the numbers and a chart of plan against results](docs/goal.png)
 
@@ -62,15 +62,16 @@ Everything except Friends and sync works without a server. For those two, create
 
 Plain HTML, CSS and JavaScript, with no framework and no runtime dependencies. The scenes are SVG drawn in code. Data lives in IndexedDB, and Supabase stores accounts, friendships, photos and the synced copy.
 
-| File | What it holds |
-| --- | --- |
-| `js/core.js`, `calendar.js`, `i18n.js`, `translations.js` | Helpers, dates and languages |
-| `js/storage.js`, `model.js` | Records, undo, goals and progress |
-| `js/scenes.js` | The six scenes |
-| `js/*-view.js`, `plan-dialog.js`, `questions.js`, `settings.js` | One file per screen |
-| `js/api.js`, `sync.js`, `config.js`, `demo-api.js` | Server connection and sync |
-| `js/widget.js`, `install.js`, `main.js` | Floating window, installation and start-up |
-| `supabase/schema.sql` | Tables and access rules |
+| File                                                            | What it holds                              |
+| --------------------------------------------------------------- | ------------------------------------------ |
+| `js/core.js`, `calendar.js`, `i18n.js`, `translations.js`       | Helpers, dates and languages               |
+| `js/storage.js`, `model.js`                                     | Records, undo, goals and progress          |
+| `js/scenes.js`                                                  | The six scenes                             |
+| `js/habit-links.js`                                             | Connection between habits and goals        |
+| `js/*-view.js`, `plan-dialog.js`, `questions.js`, `settings.js` | One file per screen                        |
+| `js/api.js`, `sync.js`, `config.js`, `demo-api.js`              | Server connection and sync                 |
+| `js/widget.js`, `install.js`, `main.js`                         | Floating window, installation and start-up |
+| `supabase/schema.sql`                                           | Tables and access rules                    |
 
 Two decisions worth knowing:
 

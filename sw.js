@@ -1,5 +1,5 @@
 // Network first; without a connection, the last saved copy.
-const CACHE = 'nearly-v1';
+const CACHE = 'nearly-v2';
 const FILES = [
   './',
   'index.html',
@@ -21,6 +21,7 @@ const FILES = [
   'js/month-view.js',
   'js/goal-view.js',
   'js/habits-view.js',
+  'js/habit-links.js',
   'js/board-view.js',
   'js/settings.js',
   'js/questions.js',

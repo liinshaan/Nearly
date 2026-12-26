@@ -10,6 +10,15 @@ const GOAL_IDEAS = [
     [translate('Preparar un examen'), translate('horas')],
     [translate('Meditar'), translate('días')],
   ],
+  HABIT_FOR_GOAL = {
+    [translate('Leer más')]: translate('Leer'),
+    [translate('Aprender un idioma')]: translate('Estudiar'),
+    [translate('Ahorrar')]: translate('Ahorrar'),
+    [translate('Correr')]: translate('Correr'),
+    [translate('Escribir un libro')]: translate('Escribir'),
+    [translate('Preparar un examen')]: translate('Estudiar'),
+    [translate('Meditar')]: translate('Meditar'),
+  },
   HABIT_IDEAS = [
     translate('Leer'),
     translate('Hacer ejercicio'),
@@ -74,6 +83,32 @@ const STEPS = [
     only: 1,
   },
   {
+    k: 'habit',
+    q: translate('¿Qué harás a menudo para conseguirlo?'),
+    d: translate('Será un hábito. Cada vez que lo marques, este propósito avanzará solo.'),
+    c: () => [
+      ...new Set(
+        [
+          HABIT_FOR_GOAL[goalAnswers.title],
+          ...listHabits().map((habit) => habit.name),
+          ...(HABIT_FOR_GOAL[goalAnswers.title] ? [] : habitIdeasFor(goalAnswers.title)),
+          translate('Ninguno'),
+        ].filter(Boolean),
+      ),
+    ],
+  },
+  {
+    k: 'rate',
+    q: translate('¿Cuánto suma cada vez?'),
+    d: () =>
+      translate(
+        'Lo cuentas en {0}. Si hacen falta varias veces, escríbelo así: 1 cada 20 veces.',
+        goalAnswers.unit,
+      ),
+    c: () => rateIdeas(goalAnswers.unit),
+    skip: () => !goalAnswers.habit || goalAnswers.habit == translate('Ninguno'),
+  },
+  {
     k: 'more',
     q: translate('¿Quieres añadir otro propósito?'),
     d: translate('También puedes hacerlo más tarde en Objetivo.'),
@@ -93,10 +128,15 @@ const STEPS = [
     d: translate(
       'Elige los que quieras o escribe otros separados por comas. Puedes cambiarlos en Ajustes.',
     ),
-    c: () => HABIT_IDEAS,
+    c: () => {
+      const chosen = [...completedGoals, goalAnswers].map((a) => a.habit);
+      return HABIT_IDEAS.filter((x) => !chosen.includes(x));
+    },
     many: 1,
   },
 ];
+
+const stepNumber = (key) => STEPS.findIndex((s) => s.k == key);
 
 const currentAnswers = () =>
   ['scene', 'hab'].includes(STEPS[stepIndex].k) ? finalAnswers : goalAnswers;
@@ -118,7 +158,7 @@ function drawStep() {
     ? translate('Propósito nuevo')
     : translate('Pregunta {0} de {1}', stepIndex + 1, STEPS.length);
   byId('questionTitle').textContent = question.q;
-  byId('questionHint').textContent = question.d;
+  byId('questionHint').textContent = typeof question.d == 'function' ? question.d() : question.d;
   byId('questionInput').hidden = !!question.only;
   byId('questionInput').value = currentAnswers()[question.k] || '';
   byId('questionInput').inputMode = question.n ? 'decimal' : 'text';
@@ -128,7 +168,7 @@ function drawStep() {
     !!(stepIndex || completedGoals.length || singleGoal) || !SUPABASE.url || !!api?.signedIn();
   byId('questionNext').hidden = !!question.only && !byId('questionInput').value;
   byId('questionNext').textContent =
-    question.many || (singleGoal && question.k == 'mode')
+    question.many || (singleGoal && question.k == 'rate')
       ? translate('Empezar')
       : translate('Siguiente');
   drawChoices();
@@ -167,7 +207,21 @@ function saveGoals(answers) {
       order: Date.now() + k,
     });
     selectedGoalId = i;
+    const rate = parseRate(a.rate);
+    if (rate && a.habit && a.habit != translate('Ninguno'))
+      connectHabitByName(a.habit, i, a.title, rate);
   });
+}
+
+// Goes to the next question, or saves when there are none left
+function advance() {
+  stepIndex++;
+  if (STEPS[stepIndex]?.skip?.()) stepIndex++;
+  if (singleGoal && STEPS[stepIndex].k == 'more') {
+    saveGoals([goalAnswers]);
+    byId('questionsDialog').close();
+  } else if (stepIndex < STEPS.length) drawStep();
+  else finishQuestions();
 }
 
 function choose(choice) {
@@ -185,16 +239,12 @@ function choose(choice) {
     return drawStep();
   }
   currentAnswers()[key] = choice;
-  if (key == 'mode' && singleGoal) {
-    saveGoals([goalAnswers]);
-    return byId('questionsDialog').close();
-  }
-  stepIndex++;
-  drawStep();
+  advance();
 }
 
 function leaveQuestions() {
-  const finished = stepIndex > 4 ? [...completedGoals, goalAnswers] : completedGoals;
+  const finished =
+    stepIndex > stepNumber('mode') ? [...completedGoals, goalAnswers] : completedGoals;
   if (finished.length) {
     saveGoals(finished);
     showToast(translate('He guardado los propósitos que ya habías completado.'));
@@ -221,7 +271,7 @@ byId('questionChoices').onclick = (event) => {
   if (!b) return;
   const s = STEPS[stepIndex],
     x = b.textContent;
-  if (s.only) return choose(x);
+  if (s.only || x == translate('Ninguno')) return choose(x);
   if (s.many) {
     const l = typedHabits();
     byId('questionInput').value = (l.includes(x) ? l.filter((y) => y != x) : [...l, x]).join(', ');
@@ -232,11 +282,13 @@ byId('questionChoices').onclick = (event) => {
 byId('questionBack').onclick = () => {
   if (!STEPS[stepIndex].only)
     currentAnswers()[STEPS[stepIndex].k] = byId('questionInput').value.trim();
-  if (stepIndex) stepIndex--;
-  else {
+  if (stepIndex) {
+    stepIndex--;
+    if (STEPS[stepIndex].skip?.()) stepIndex--;
+  } else {
     laterGoals.push(goalAnswers);
     goalAnswers = completedGoals.pop();
-    stepIndex = 5;
+    stepIndex = stepNumber('more');
   }
   drawStep();
 };
@@ -250,15 +302,27 @@ byId('questionsForm').onsubmit = (event) => {
   if (s.n && isNaN(parseNumber(v))) return showToast(translate('Tiene que ser un número.'));
   if (s.k == 'target' && parseNumber(v) == parseNumber(goalAnswers.start))
     return showToast(translate('La meta tiene que ser distinta de tu número de hoy.'));
+  if (s.k == 'rate' && !parseRate(v))
+    return showToast(translate('Escribe cuánto suma. Por ejemplo: 1, o 1 cada 20 veces.'));
   currentAnswers()[s.k] = v;
-  if (++stepIndex < STEPS.length) return drawStep();
+  advance();
+};
+
+function finishQuestions() {
   saveGoals([...completedGoals, goalAnswers]);
   const k = SCENE_KINDS.find((k) => SCENE_NAMES[k] == finalAnswers.scene);
   if (k) writeRecord('meta/look', { ...appearance(), scene: k });
+  const names = listHabits().map((habit) => habit.name);
   [...new Set(typedHabits())]
+    .filter((n) => !names.includes(n))
     .slice(0, 12)
     .forEach((n, k) =>
-      writeRecord('habits/' + newId(), { name: n.slice(0, 40), min: 0, max: 0, order: k }),
+      writeRecord('habits/' + newId(), {
+        name: n.slice(0, 40),
+        min: 0,
+        max: 0,
+        order: names.length + k,
+      }),
     );
   byId('questionsDialog').close();
-};
+}

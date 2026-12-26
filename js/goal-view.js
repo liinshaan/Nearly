@@ -1,7 +1,10 @@
 /**
  * Goal tab: numbers, chart against the plan and logged results.
  */
-let dateTouched = false;
+let dateTouched = false,
+  showAllResults = false;
+
+const SHOWN_RESULTS = 8;
 
 function drawGoal() {
   const goal = selectedGoal();
@@ -9,13 +12,13 @@ function drawGoal() {
   byId('goalTabs').innerHTML =
     listGoals()
       .map(
-        (goal) =>
-          `<button data-g="${escapeHtml(goal.id)}" aria-pressed="${goal.id == goal.id}">${escapeHtml(goal.title)} <b>${Math.round(progressOf(goal) * 100)} %</b></button>`,
+        (item) =>
+          `<button data-g="${escapeHtml(item.id)}" aria-pressed="${item.id == goal.id}">${escapeHtml(item.title)} <b>${Math.round(progressOf(item) * 100)} %</b></button>`,
       )
       .join('') + `<button data-g="">${translate('Añadir propósito')}</button>`;
   byId('editGoal').hidden = !goal;
   byId('s-objetivo')
-    .querySelectorAll('#goalSceneView,.nums,.og,#goalMonths,#resultList,h3')
+    .querySelectorAll('#goalSceneView,.nums,.og,#goalHabits,#goalMonths,#resultList,#allResults,h3')
     .forEach((e) => (e.hidden = !goal));
   if (!goal) {
     byId('goalHeading').textContent = isReady ? translate('Todavía no tienes propósitos') : '';
@@ -47,9 +50,10 @@ function drawGoal() {
   byId('goalStartValue').textContent = formatNumber(goal.start);
   byId('goalCurrentValue').textContent = formatNumber(current);
   byId('goalTargetValue').textContent = formatNumber(goal.target);
-  byId('resultValueLabel').textContent = goal.total
-    ? translate('Tu número total ahora ({0})', goal.unit)
-    : translate('{0} que sumas', capitalize(goal.unit));
+  byId('resultValueLabel').textContent =
+    goal.total && !getRecord('results/' + editedResultId)?.habit
+      ? translate('Tu número total ahora ({0})', goal.unit)
+      : translate('{0} que sumas', capitalize(goal.unit));
   byId('goalMonthsTitle').textContent = translate(
     'Cada mes: {0} {1}',
     formatNumber(perMonth),
@@ -68,13 +72,19 @@ function drawGoal() {
     const v = progressInMonth(goal, i);
     return `<div title="${translate('{0}: {1} de {2}', m, formatNumber(v), formatNumber(perMonth))}"><div class="c"><i style="height:${perMonth ? clamp((v / perMonth) * 100, 0, 100) : 0}%"></i></div><b>${formatNumber(v)}/${formatNumber(perMonth)}</b>${capitalize(m.slice(0, 3))}</div>`;
   }).join('');
+  drawGoalHabits(goal);
+  drawResultNote(goal);
+  const habitName = (result) =>
+    result.habit ? getRecord('habits/' + result.habit)?.name || translate('Hábito') : '';
+  byId('allResults').hidden = showAllResults || logged.length <= SHOWN_RESULTS;
+  byId('allResults').textContent = translate('Ver los {0}', logged.length);
   byId('resultList').innerHTML =
     logged
-      .slice()
+      .slice(showAllResults ? 0 : -SHOWN_RESULTS)
       .reverse()
       .map(
         (result) =>
-          `<div><span><b>${!goal.total && result.value > 0 ? '+' : ''}${formatNumber(result.value)}</b> ${escapeHtml(goal.unit)}, ${formatDate(result.date)}${result.note ? '<br><span class="soft">' + escapeHtml(result.note) + '</span>' : ''}</span><span class="sp"></span><button data-e="${escapeHtml(result.id)}">${translate('Editar')}</button><button data-r="${escapeHtml(result.id)}">${translate('Borrar')}</button></div>`,
+          `<div><span><b>${(!goal.total || result.habit) && result.value > 0 ? '+' : ''}${formatNumber(result.value)}</b> ${escapeHtml(goal.unit)}, ${formatDate(result.date)}${result.habit ? ', ' + escapeHtml(habitName(result)) : ''}${result.note ? '<br><span class="soft">' + escapeHtml(result.note) + '</span>' : ''}</span><span class="sp"></span><button data-e="${escapeHtml(result.id)}">${translate('Editar')}</button><button data-r="${escapeHtml(result.id)}">${translate('Borrar')}</button></div>`,
       )
       .join('') ||
     `<p class="soft">${translate('Todavía no hay ninguno. Con el primero empieza el camino.')}</p>`;
@@ -89,7 +99,7 @@ function drawChart(goal, logged, todayIndex, firstDay) {
   let total = goal.start,
     points = [[firstDay, total]];
   logged.forEach((result) => {
-    total = goal.total ? result.value : total + result.value;
+    total = addResult(goal, total, result);
     points.push([clamp(dayIndex(result.date) + 1, firstDay, DAYS_IN_YEAR), total]);
   });
   const highest = Math.max(goal.start, goal.target, ...points.map((p) => p[1])),
@@ -133,13 +143,39 @@ function drawChart(goal, logged, todayIndex, firstDay) {
       : '');
 }
 
-byId('resultDate').oninput = () => (dateTouched = true);
+// Says so when a habit has already added something that day, to avoid counting it twice
+function drawResultNote(goal) {
+  const day = byId('resultDate').value,
+    counted = editedResultId
+      ? []
+      : resultsOf(goal).filter((result) => result.habit && result.date == day);
+  byId('resultNoteHabit').hidden = !counted.length;
+  if (counted.length)
+    byId('resultNoteHabit').textContent = translate(
+      'Ese día tus hábitos ya han sumado {0}. Lo que registres aquí se añade aparte.',
+      withUnit(
+        counted.reduce((sum, result) => sum + result.value, 0),
+        goal,
+      ),
+    );
+}
+
+byId('resultDate').oninput = () => {
+  dateTouched = true;
+  if (selectedGoal()) drawResultNote(selectedGoal());
+};
+
+byId('allResults').onclick = () => {
+  showAllResults = true;
+  drawCurrentTab();
+};
 
 byId('goalTabs').onclick = (event) => {
   const b = event.target.closest('button');
   if (!b) return;
   if (!b.dataset.g) return startQuestions(1);
   selectedGoalId = b.dataset.g;
+  showAllResults = false;
   resetResultForm();
   drawCurrentTab();
 };
@@ -195,6 +231,7 @@ byId('deleteGoal').onclick = () => {
 function resetResultForm() {
   editedResultId = null;
   dateTouched = false;
+  byId('resultDate').disabled = false;
   byId('resultForm').reset();
   byId('resultDate').value = today();
   byId('resultFormTitle').textContent = translate('Registrar un resultado');
@@ -213,22 +250,15 @@ byId('resultForm').onsubmit = (event) => {
   if (d > today()) return showToast(translate('Un resultado real no puede tener fecha futura.'));
   if (d < PREVIOUS_DECEMBER + '-01' || d > YEAR + '-12-31')
     return showToast(translate('La fecha tiene que ser de {0}.', YEAR));
-  const o = editedResultId && getRecord('results/' + editedResultId);
-  writeRecord(
-    'results/' + (editedResultId || newId()),
-    {
-      goal: o?.goal || selectedGoal().id,
-      value: v,
-      date: d,
-      note: byId('resultNote').value.trim(),
-      ts: o?.ts || Date.now(),
-    },
-    {
-      undo: editedResultId
-        ? translate('Resultado corregido')
-        : translate('Registrado. Ya estás más cerca.'),
-    },
-  );
+  const note = byId('resultNote').value.trim(),
+    edited = editedResultId && getRecord('results/' + editedResultId);
+  if (edited)
+    writeRecord(
+      'results/' + editedResultId,
+      { ...edited, value: v, date: d, note },
+      { undo: translate('Resultado corregido') },
+    );
+  else logResult(selectedGoal(), v, d, note);
   navigator.vibrate?.(25);
   resetResultForm();
 };
@@ -236,14 +266,18 @@ byId('resultForm').onsubmit = (event) => {
 byId('resultList').onclick = (event) => {
   const b = event.target.closest('button');
   if (!b) return;
+  const removed = b.dataset.r && getRecord('results/' + b.dataset.r);
+  if (removed?.habit) return setHabitDone(removed.habit, removed.date, false);
   if (b.dataset.r)
     return writeRecord('results/' + b.dataset.r, null, { undo: translate('Resultado borrado') });
   const result = getRecord('results/' + b.dataset.e);
   editedResultId = b.dataset.e;
   byId('resultValue').value = numberForInput(result.value);
   byId('resultDate').value = result.date;
+  byId('resultDate').disabled = !!result.habit;
   byId('resultNote').value = result.note || '';
   byId('resultFormTitle').textContent = translate('Corregir resultado');
   byId('cancelResult').hidden = false;
+  drawCurrentTab();
   byId('resultValue').focus();
 };

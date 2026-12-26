@@ -74,7 +74,8 @@ function writeRecord(path, value, options = {}) {
 function undoLast() {
   const entry = undoStack.pop();
   if (entry) {
-    writeRecord(entry[0], entry[1] ?? null);
+    if (typeof entry == 'function') entry();
+    else writeRecord(entry[0], entry[1] ?? null);
     byId('toast').hidden = true;
   }
 }

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -83,6 +83,7 @@
             <p class="big" id="goalTargetValue"></p>
           </div>
         </div>
+        <div id="goalHabits"></div>
         <div class="og">
           <div>
             <h3 id="paceTitle"></h3>
@@ -100,6 +101,7 @@
                 required /></label
             ><label>Fecha<input id="resultDate" type="date" required /></label
             ><label>Nota (opcional)<input id="resultNote" maxlength="120" autocomplete="off" /></label>
+            <p class="soft" id="resultNoteHabit" hidden></p>
             <div class="row">
               <button class="go">Registrar</button
               ><button type="button" id="cancelResult" hidden>Cancelar</button>
@@ -110,6 +112,7 @@
         <div id="goalMonths"></div>
         <h3 style="margin-top: 32px">Resultados registrados</h3>
         <div id="resultList" class="list"></div>
+        <button id="allResults" hidden></button>
       </section>
 
       <section id="s-tablero" hidden style="padding: 0">
@@ -133,6 +136,7 @@
           ><button id="habitToday">Hoy</button><button id="habitNextDay" aria-label="Día siguiente">›</button>
         </div>
         <div id="habitTiles"></div>
+        <div id="habitLinks"></div>
         <div class="full">
           <button id="shareHabitPhoto" style="margin-bottom: 28px">Subir una foto de hoy</button>
           <div class="row">
@@ -362,6 +366,32 @@
         </div>
       </form>
     </dialog>
+    <dialog id="linkDialog" aria-labelledby="linkTitle">
+      <form id="linkForm">
+        <h3 id="linkTitle">Conectar hábito y propósito</h3>
+        <label>Cuando marque este hábito<select id="linkHabit"></select></label>
+        <label id="linkNameField"
+          >Nombre del hábito<input id="linkName" maxlength="40" autocomplete="off"
+        /></label>
+        <label>Avanza este propósito<select id="linkGoal"></select></label>
+        <div class="two">
+          <label
+            ><span id="linkAddLabel"></span
+            ><input id="linkAdd" inputmode="decimal" autocomplete="off" required /></label
+          ><label
+            >Cada cuántas veces<input id="linkEvery" inputmode="numeric" autocomplete="off" required
+          /></label>
+        </div>
+        <p class="ex" id="linkPreview" role="status"></p>
+        <label class="ck" id="linkPastField"
+          ><input type="checkbox" id="linkPast" /><span id="linkPastText"></span
+        ></label>
+        <div class="row">
+          <button class="go">Guardar</button><button type="button" data-x>Cancelar</button
+          ><span class="sp"></span><button type="button" id="unlinkHabit">Desconectar</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="friendDialog" aria-labelledby="friendName"><div id="friendBody"></div></dialog>
 
     <dialog id="questionsDialog" aria-labelledby="questionTitle">
@@ -400,6 +430,7 @@
     <script src="js/month-view.js"></script>
     <script src="js/goal-view.js"></script>
     <script src="js/habits-view.js"></script>
+    <script src="js/habit-links.js"></script>
     <script src="js/board-view.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/questions.js"></script>

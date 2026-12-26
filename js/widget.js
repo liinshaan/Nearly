@@ -54,13 +54,7 @@ async function openWidget() {
   inWidget('widgetHabits').onclick = (event) => {
     const b = event.target.closest('button');
     if (!b) return;
-    const t = today(),
-      h = b.dataset.h;
-    writeRecord(
-      'log/' + t.slice(0, 7) + '_' + h,
-      { [t.slice(8)]: !isHabitDone(h, t) },
-      { patch: true },
-    );
+    setHabitDone(b.dataset.h, today(), !isHabitDone(b.dataset.h, today()));
   };
   inWidget('widgetGoal').onchange = () => drawWidget();
   inWidget('widgetForm').onsubmit = (event) => {
@@ -76,11 +70,7 @@ async function openWidget() {
       };
     if (!goal) return;
     if (isNaN(v) || (!v && !goal.total)) return m(translate('Escribe un número.'));
-    writeRecord(
-      'results/' + newId(),
-      { goal: goal.id, value: v, date: today(), note: '', ts: Date.now() },
-      { undo: '' },
-    );
+    logResult(goal, v, today());
     inWidget('widgetValue').value = '';
     m(translate('Guardado.'));
   };

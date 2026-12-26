@@ -376,4 +376,65 @@ const TRANSLATIONS = {
   'En este móvil': 'On this phone',
   'Tengo 14 años o más y he leído la política de privacidad.':
     'I am 14 or older and I have read the privacy policy.',
+  '{0} en «{1}»': '{0} in “{1}”',
+  'Desmarcado. Ya no suma.': 'Unticked. It no longer counts.',
+  'Registrado, y «{0}» marcado.': 'Logged, and “{0}” ticked.',
+  hora: 'hour',
+  libro: 'book',
+  página: 'page',
+  kilómetro: 'kilometre',
+  euro: 'euro',
+  día: 'day',
+  '{0} cada vez': '{0} each time',
+  '{0} cada {1} veces': '{0} every {1} times',
+  'Ver los {0}': 'See all {0}',
+  'Ese día tus hábitos ya han sumado {0}. Lo que registres aquí se añade aparte.':
+    'Your habits already added {0} that day. What you log here is added on top.',
+  Escribir: 'Write',
+  Ninguno: 'None',
+  '¿Qué harás a menudo para conseguirlo?': 'What will you do often to get there?',
+  'Será un hábito. Cada vez que lo marques, este propósito avanzará solo.':
+    'It will be a habit. Each time you tick it, this goal moves by itself.',
+  '¿Cuánto suma cada vez?': 'How much does it add each time?',
+  'Lo cuentas en {0}. Si hacen falta varias veces, escríbelo así: 1 cada 20 veces.':
+    'You count it in {0}. If it takes several times, write it like this: 1 every 20 times.',
+  '{0} cada {1} veces.': '{0} every {1} times.',
+  'Escribe cuánto suma. Por ejemplo: 1, o 1 cada 20 veces.':
+    'Type how much it adds. For example: 1, or 1 every 20 times.',
+  'Conectar hábito y propósito': 'Connect habit and goal',
+  'Cuando marque este hábito': 'When I tick this habit',
+  'Nombre del hábito': 'Habit name',
+  'Avanza este propósito': 'This goal moves',
+  'Cada cuántas veces': 'Every how many times',
+  Desconectar: 'Disconnect',
+  'Hábito nuevo': 'New habit',
+  'Suma ({0})': 'Adds ({0})',
+  'Resta ({0})': 'Takes away ({0})',
+  'Cada vez que lo marques: {0}.': 'Each time you tick it: {0}.',
+  'Es un cálculo aproximado; puedes corregirlo en Objetivo.':
+    'This is an estimate; you can correct it in Goal.',
+  'Para llegar a tu meta: unas {0} veces por semana.':
+    'To reach your target: about {0} times a week.',
+  'Para llegar a tu meta: más o menos una vez por semana.':
+    'To reach your target: about once a week.',
+  'Aunque lo marques todos los días, no basta para llegar a tu meta.':
+    'Even if you tick it every day, it is not enough to reach your target.',
+  'Sumar también los días que ya marqué ({0}). Déjalo vacío si ya los anotaste a mano.':
+    'Also count the days I already ticked ({0}). Leave it empty if you logged them by hand.',
+  'Escribe un nombre para el hábito.': 'Type a name for the habit.',
+  'Las dos cantidades tienen que ser mayores que cero.': 'Both amounts must be greater than zero.',
+  'Conectado. Al marcar «{0}» avanza «{1}».': 'Connected. Ticking “{0}” moves “{1}”.',
+  'Desconectado. Lo que ya sumó se queda.': 'Disconnected. What it already added stays.',
+  'Lo que suma cada hábito': 'What each habit adds',
+  'Hábitos que lo hacen avanzar': 'Habits that move it',
+  'Conectar un hábito': 'Connect a habit',
+  'Conecta un hábito y no tendrás que anotar cada resultado a mano.':
+    'Connect a habit and you will not have to log every result by hand.',
+  Conectar: 'Connect',
+  Cambiar: 'Change',
+  'Parece parte de «{0}».': 'It looks like part of “{0}”.',
+  'No suma a ningún propósito.': 'It does not add to any goal.',
+  'Avanza «{0}»: {1}': 'Moves “{0}”: {1}',
+  '{0} de hoy': '{0} today',
+  'Lo que ha sumado {0} ese día': 'What {0} added that day',
 };

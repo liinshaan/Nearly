@@ -91,6 +91,7 @@ byId('settingsForm').onsubmit = (event) => {
       const lo = clamp(parseInt(a) || 0, 0, 7),
         hi = clamp(parseInt(b) || 0, 0, 7);
       writeRecord('habits/' + (r.dataset.i || newId()), {
+        ...getRecord('habits/' + r.dataset.i),
         name: n,
         min: lo || hi,
         max: Math.max(lo, hi),

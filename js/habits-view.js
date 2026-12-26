@@ -22,15 +22,17 @@ function drawHabits() {
       .map((habit) => {
         let w = 0;
         for (let i = 0; i < 7; i++) w += isHabitDone(habit.id, isoDate(monday + i));
-        const m = habit.min
-          ? habit.max && habit.max != habit.min
-            ? habit.min + '-' + habit.max
-            : habit.min
-          : '';
-        return `<button class="hb" data-h="${escapeHtml(habit.id)}" aria-pressed="${isHabitDone(habit.id, shownHabitDay)}">${TICK_ICON}<strong>${escapeHtml(habit.name)}</strong><span>${m ? translate('{0} de {1} esta semana', w, m) : translate('{0} esta semana', w)}</span></button>`;
+        const goal = goalOfHabit(habit),
+          m = habit.min
+            ? habit.max && habit.max != habit.min
+              ? habit.min + '-' + habit.max
+              : habit.min
+            : '';
+        return `<button class="hb" data-h="${escapeHtml(habit.id)}" aria-pressed="${isHabitDone(habit.id, shownHabitDay)}">${TICK_ICON}<strong>${escapeHtml(habit.name)}</strong><span>${m ? translate('{0} de {1} esta semana', w, m) : translate('{0} esta semana', w)}</span>${goal ? `<em>${escapeHtml(habitRate(habit, goal))}</em>` : ''}</button>`;
       })
       .join('') ||
     (isReady ? `<p class="soft">${translate('Añade tus hábitos en Ajustes.')}</p>` : '');
+  drawHabitLinks(allHabits);
   const [year, month] = shownHabitMonth.split('-').map(Number),
     days = new Date(year, month, 0).getDate(),
     firstDay = dayIndex(shownHabitMonth + '-01');
@@ -65,13 +67,8 @@ function drawHabits() {
 byId('habitTiles').onclick = (event) => {
   const b = event.target.closest('[data-h]');
   if (!b) return;
-  const h = b.dataset.h,
-    v = !isHabitDone(h, shownHabitDay);
-  writeRecord(
-    'log/' + shownHabitDay.slice(0, 7) + '_' + h,
-    { [shownHabitDay.slice(8)]: v },
-    { patch: true },
-  );
+  setHabitDone(b.dataset.h, shownHabitDay, !isHabitDone(b.dataset.h, shownHabitDay));
+  navigator.vibrate?.(15);
 };
 
 const showHabitDay = (d) => {
