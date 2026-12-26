@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nearly</title>
+    <meta
+      name="description"
+      content="Planificador anual que convierte tu progreso real en una escena viva. Yearly planner that turns real progress into a living scene."
+    />
+    <meta name="theme-color" content="#1a171e" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="pad">
+      <h1>Nearly <span id="yearTitle"></span></h1>
+      <nav aria-label="Pantallas">
+        <a href="#ano">Año</a><a href="#mes">Mes</a><a href="#objetivo">Objetivo</a
+        ><a href="#tablero">Tablero</a><a href="#habitos">Hábitos</a><a href="#amigos">Amigos</a>
+      </nav>
+      <span class="sp"></span><span id="syncStatus" role="status">Conectando…</span
+      ><button data-w id="openWidgetButton">Widget</button><button class="lang"></button
+      ><button id="openSettings">Ajustes</button>
+    </header>
+    <div id="note" class="pad" hidden></div>
+    <main>
+      <section id="s-ano" hidden>
+        <svg id="yearSceneView" role="img" class="scene"></svg>
+        <div class="pad">
+          <div class="bar row">
+            <button class="go" data-new>Añadir plan</button>
+            <p class="soft">
+              Arrastra sobre los días para crear. Arrastra un plan para moverlo o tira de su borde derecho.
+            </p>
+            <span class="sp"></span>
+            <div class="key"><span class="k">Propósitos</span><span>Lo demás</span></div>
+          </div>
+          <div id="yearGrid"></div>
+        </div>
+      </section>
+
+      <section id="s-mes" class="pad" hidden>
+        <div class="mes">
+          <div>
+            <div class="row" style="margin-bottom: 12px">
+              <h2 id="monthTitle"></h2>
+              <span class="sp"></span><button id="prevMonth" aria-label="Mes anterior">‹</button
+              ><button id="nextMonth" aria-label="Mes siguiente">›</button>
+            </div>
+            <div id="monthCalendar" class="cal"></div>
+          </div>
+          <aside>
+            <h3>Objetivos del mes</h3>
+            <div id="monthTargets"></div>
+            <h3 style="margin-top: 28px">Planes del mes</h3>
+            <div id="monthPlans" class="list"></div>
+            <button data-new style="margin-top: 12px">Añadir plan</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="s-objetivo" class="pad" hidden>
+        <div id="goalTabs" class="tabs"></div>
+        <div class="row" style="padding-top: 18px">
+          <h2 id="goalHeading"></h2>
+          <span class="sp"></span><button id="editGoal">Editar propósito</button>
+        </div>
+        <svg id="goalSceneView" class="scene" role="img"></svg>
+        <div class="nums">
+          <div>
+            <p class="soft">Partida</p>
+            <p class="big" id="goalStartValue"></p>
+          </div>
+          <div>
+            <p class="soft">Ahora</p>
+            <p class="big" id="goalCurrentValue"></p>
+          </div>
+          <div>
+            <p class="soft">Meta</p>
+            <p class="big" id="goalTargetValue"></p>
+          </div>
+        </div>
+        <div class="og">
+          <div>
+            <h3 id="paceTitle"></h3>
+            <svg id="chart" role="img" aria-label="Línea del plan frente a lo registrado"></svg>
+          </div>
+          <form id="resultForm">
+            <h3 id="resultFormTitle">Registrar un resultado</h3>
+            <label
+              ><span id="resultValueLabel"></span
+              ><input
+                id="resultValue"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="1,5"
+                required /></label
+            ><label>Fecha<input id="resultDate" type="date" required /></label
+            ><label>Nota (opcional)<input id="resultNote" maxlength="120" autocomplete="off" /></label>
+            <div class="row">
+              <button class="go">Registrar</button
+              ><button type="button" id="cancelResult" hidden>Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <h3 style="margin-top: 32px" id="goalMonthsTitle"></h3>
+        <div id="goalMonths"></div>
+        <h3 style="margin-top: 32px">Resultados registrados</h3>
+        <div id="resultList" class="list"></div>
+      </section>
+
+      <section id="s-tablero" hidden style="padding: 0">
+        <div class="bar row pad">
+          <button class="go" id="addNote">Nota nueva</button><button id="addImage">Añadir imagen</button
+          ><input type="file" id="boardFile" accept="image/*" multiple hidden /><span class="soft"
+            >También puedes soltar o pegar imágenes aquí.</span
+          >
+        </div>
+        <div id="boardViewport">
+          <div id="board">
+            <p id="boardEmpty">El tablero está en blanco. Suelta una imagen o crea una nota.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-habitos" class="pad" hidden>
+        <div class="row" style="padding-top: 20px">
+          <h2 id="habitDayTitle"></h2>
+          <span class="sp"></span><button id="habitPrevDay" aria-label="Día anterior">‹</button
+          ><button id="habitToday">Hoy</button><button id="habitNextDay" aria-label="Día siguiente">›</button>
+        </div>
+        <div id="habitTiles"></div>
+        <div class="full">
+          <button id="shareHabitPhoto" style="margin-bottom: 28px">Subir una foto de hoy</button>
+          <div class="row">
+            <h2 id="habitMonthTitle"></h2>
+            <span class="sp"></span><button id="habitPrevMonth" aria-label="Mes anterior">‹</button
+            ><button id="habitNextMonth" aria-label="Mes siguiente">›</button>
+          </div>
+          <div id="habitFilters" class="row"></div>
+          <div id="habitCalendar" class="cal"></div>
+          <p class="soft" style="margin-top: 10px">Toca un día para ver o corregir sus hábitos arriba.</p>
+        </div>
+      </section>
+
+      <section id="s-amigos" hidden>
+        <div id="friendsSignedOut" class="pad">
+          <div class="auth">
+            <div>
+              <h2>Llegad juntos</h2>
+              <p style="margin-top: 12px; max-width: 52ch">
+                Con una cuenta puedes ver cómo van tus amigos, animarles y subir fotos de tus hábitos. El
+                resto de la app funciona igual sin cuenta.
+              </p>
+              <p class="soft" style="margin-top: 12px; max-width: 52ch">
+                Solo te ven las personas que aceptes. Tú eliges qué compartes, y el tablero no lo ven nunca.
+              </p>
+              <p class="soft" style="margin-top: 12px; max-width: 52ch">
+                Al entrar, tu planificador se guarda también en tu cuenta para que lo tengas en el móvil y en
+                el ordenador. Quien administra Nearly podría acceder a lo que se guarda ahí.
+              </p>
+              <div id="demoNotice" class="ex" hidden>
+                <p>El servidor aún no está conectado. Mientras tanto puedes ver cómo quedará.</p>
+                <button id="tryDemo" style="margin-top: 8px">Ver con datos de ejemplo</button>
+              </div>
+            </div>
+            <form id="authForm">
+              <h3 id="authTitle">Entrar</h3>
+              <label id="authNameField" hidden
+                >Nombre que verán tus amigos<input
+                  id="authName"
+                  maxlength="40"
+                  autocomplete="nickname" /></label
+              ><label>Correo<input id="authEmail" type="email" autocomplete="email" required /></label
+              ><label
+                >Contraseña<input
+                  id="authPassword"
+                  type="password"
+                  minlength="8"
+                  autocomplete="current-password"
+                  required /></label
+              ><label class="ck" id="ageField" hidden
+                ><input type="checkbox" id="ageCheck" /><span
+                  >Tengo 14 años o más y he leído la política de privacidad.</span
+                ></label
+              >
+              <div class="row">
+                <button id="authSubmit">Entrar</button
+                ><button type="button" id="authSwitch">Crear una cuenta</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="friendsSignedIn" hidden>
+          <div id="raceTrack" class="pad"></div>
+          <div class="pad">
+            <p id="sampleNotice" class="ex" hidden>
+              Datos de ejemplo: estas personas no existen y nada de lo que hagas aquí se guarda ni se envía.
+            </p>
+            <div class="am">
+              <div>
+                <form id="postForm">
+                  <h3>Comparte cómo vas</h3>
+                  <textarea
+                    id="postText"
+                    maxlength="280"
+                    aria-label="Texto"
+                    placeholder="Un texto corto"
+                  ></textarea
+                  ><img id="photoPreview" alt="Foto elegida" hidden /><label
+                    >Hábito (opcional)<select id="postHabit"></select
+                  ></label>
+                  <div class="row">
+                    <button type="button" id="choosePhoto">Elegir foto</button
+                    ><input type="file" id="photoFile" accept="image/*" hidden /><span class="sp"></span
+                    ><button class="go" id="publishPost">Publicar</button>
+                  </div>
+                </form>
+                <div id="feed" style="margin-top: 20px"></div>
+              </div>
+              <aside>
+                <div>
+                  <h3>Añadir amigos</h3>
+                  <p class="soft">Tu código de invitación</p>
+                  <p class="code" id="inviteCode"></p>
+                  <div class="row" style="margin: 8px 0 14px">
+                    <button id="copyCode">Copiar</button><button id="renewCode">Cambiar código</button>
+                  </div>
+                  <form id="addFriendForm" class="row" style="flex-wrap: nowrap">
+                    <input
+                      id="friendCode"
+                      aria-label="Código de un amigo"
+                      placeholder="Código de un amigo"
+                      autocomplete="off"
+                      required
+                    /><button>Enviar</button>
+                  </form>
+                </div>
+                <div>
+                  <h3>Amigos</h3>
+                  <div id="friendsList" class="list"></div>
+                </div>
+                <div>
+                  <h3>Ánimos que has recibido</h3>
+                  <div id="cheersInbox" class="list"></div>
+                </div>
+                <div>
+                  <h3>Qué comparto</h3>
+                  <label class="ck"><input type="checkbox" data-sh="goals" />Progreso y propósitos</label
+                  ><label class="ck"><input type="checkbox" data-sh="habits" />Hábitos hechos</label
+                  ><label class="ck"><input type="checkbox" data-sh="plans" />Planes del calendario</label>
+                  <p class="soft">
+                    Puedes ocultar uno en concreto: los hábitos en Ajustes, los demás en su ficha.
+                  </p>
+                </div>
+                <div class="row">
+                  <button id="signOut">Cerrar sesión</button
+                  ><button id="deleteAccount">Borrar mi cuenta</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="pad">
+      <a href="guia.html" data-en="guide.html">Guía para fijar propósitos</a
+      ><a href="privacidad.html" data-en="privacy.html">Privacidad</a>
+    </footer>
+
+    <dialog id="planDialog" aria-labelledby="planDialogTitle">
+      <form id="planForm">
+        <h3 id="planDialogTitle">Plan</h3>
+        <label>Título<input id="planTitle" maxlength="80" autocomplete="off" required /></label>
+        <div class="two">
+          <label>Desde<input id="planStart" type="date" required /></label
+          ><label>Hasta<input id="planEnd" type="date" required /></label>
+        </div>
+        <div>
+          <p class="soft" id="planDaysLabel" style="margin-bottom: 6px">Repetir cada semana</p>
+          <div id="planDays" role="group" aria-labelledby="planDaysLabel"></div>
+        </div>
+        <label>Propósito al que pertenece<select id="planGoal"></select></label
+        ><label class="ck"><input type="checkbox" id="planHidden" />Ocultar a mis amigos</label>
+        <div class="row">
+          <button class="go">Guardar</button><button type="button" data-x>Cancelar</button
+          ><span class="sp"></span><button type="button" id="deletePlan">Borrar</button>
+        </div>
+        <button type="button" id="skipPlanDay" hidden>Quitar solo este día</button>
+      </form>
+    </dialog>
+    <dialog id="settingsDialog">
+      <form id="settingsForm">
+        <h3>Apariencia</h3>
+        <div>
+          <p class="soft" style="margin-bottom: 6px">Escena</p>
+          <div id="scenePicker"></div>
+        </div>
+        <div class="two">
+          <label>Color<select id="accentSelect"></select></label
+          ><label>Modo<select id="modeSelect"></select></label>
+        </div>
+        <label>Año<input id="settingsYear" inputmode="numeric" maxlength="4" required /></label>
+        <h3>Hábitos</h3>
+        <div>
+          <p class="soft" style="margin-bottom: 6px">
+            Nombre y veces por semana, mínimo y máximo. El ojo indica si lo ven tus amigos.
+          </p>
+          <div id="habitRows"></div>
+          <button type="button" id="addHabit">Añadir hábito</button>
+        </div>
+        <div class="row"><button class="go">Guardar</button><button type="button" data-x>Cerrar</button></div>
+        <div id="accountSection">
+          <h3 id="accountTitle">Cuenta y sincronización</h3>
+          <p class="soft" id="accountText" style="margin: 6px 0 10px"></p>
+          <button type="button" id="goToSignIn">Entrar o crear cuenta</button
+          ><label class="ck" id="syncToggleField"
+            ><input type="checkbox" id="syncToggle" />Sincronizar este dispositivo</label
+          >
+        </div>
+        <h3 id="widgetSectionTitle">Widget</h3>
+        <p class="soft" id="widgetHelp"></p>
+        <div class="row"><button type="button" data-w>Abrir widget</button></div>
+        <h3>Tus datos</h3>
+        <p class="soft">
+          Se guardan en este navegador y, si entras en tu cuenta, también en ella. Las imágenes del tablero se
+          quedan solo en este dispositivo.
+        </p>
+        <div class="row">
+          <button type="button" id="exportData">Guardar una copia</button
+          ><button type="button" id="importData">Recuperar una copia</button
+          ><input type="file" id="importFile" accept=".json,application/json" hidden /><button
+            type="button"
+            id="installApp"
+            hidden
+          >
+            Instalar la app</button
+          ><button type="button" id="eraseYear">Borrar todo este año</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="goalDialog" aria-labelledby="goalDialogTitle">
+      <form id="goalForm">
+        <h3 id="goalDialogTitle">Editar propósito</h3>
+        <label>Propósito<input id="goalTitle" maxlength="80" required /></label>
+        <div class="two">
+          <label>Número de partida<input id="goalStart" inputmode="decimal" required /></label
+          ><label>Meta el 31 de diciembre<input id="goalTarget" inputmode="decimal" required /></label>
+        </div>
+        <label>En qué lo cuento<input id="goalUnit" maxlength="24" required /></label
+        ><label class="ck"
+          ><input type="checkbox" id="goalLogsTotal" />Registro mi número total, no lo que sumo cada
+          vez</label
+        ><label>Escena de este propósito<select id="goalScene"></select></label
+        ><label class="ck"><input type="checkbox" id="goalHidden" />Ocultar a mis amigos</label>
+        <div class="row">
+          <button class="go">Guardar</button><button type="button" data-x>Cancelar</button
+          ><span class="sp"></span><button type="button" id="deleteGoal">Borrar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="friendDialog" aria-labelledby="friendName"><div id="friendBody"></div></dialog>
+
+    <dialog id="questionsDialog" aria-labelledby="questionTitle">
+      <form id="questionsForm">
+        <div class="row">
+          <p class="soft" id="questionCounter"></p>
+          <span class="sp"></span><button type="button" class="lang"></button
+          ><button
+            type="button"
+            id="closeQuestions"
+            style="width: 44px; padding: 0; font-size: 22px; line-height: 1"
+          ></button>
+        </div>
+        <h2 id="questionTitle"></h2>
+        <p class="soft" id="questionHint"></p>
+        <input id="questionInput" autocomplete="off" aria-labelledby="questionTitle" />
+        <div class="chips" id="questionChoices"></div>
+        <div class="row">
+          <button class="go" id="questionNext">Siguiente</button
+          ><button type="button" id="questionBack">Atrás</button
+          ><button type="button" id="haveAccount" hidden>Ya tengo cuenta</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" hidden role="status"><span></span><button>Deshacer</button></div>
+
+    <script src="js/core.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/model.js"></script>
+    <script src="js/scenes.js"></script>
+    <script src="js/year-view.js"></script>
+    <script src="js/plan-dialog.js"></script>
+    <script src="js/month-view.js"></script>
+    <script src="js/goal-view.js"></script>
+    <script src="js/habits-view.js"></script>
+    <script src="js/board-view.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/questions.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/demo-api.js"></script>
+    <script src="js/friends-view.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/widget.js"></script>
+    <script src="js/install.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
